@@ -26,6 +26,8 @@
     </script>
     <style>
         #adminSidebar { z-index: 40; overflow-y: auto; }
+        #adminSidebar nav > a { display: block; width: 100%; clear: both; white-space: normal; line-height: 1.4; }
+        #adminSidebar nav > a.hidden { display: none; }
         #adminSidebar[hidden], #sidebarBackdrop[hidden] { display: none !important; }
         #dashboardMain { min-width: 0; width: 100%; margin-left: 16rem; }
         body.sidebar-collapsed #dashboardMain { margin-left: 0; }
@@ -41,17 +43,17 @@
 
     <!-- Sidebar -->
     <aside id="adminSidebar" class="w-64 bg-white border-r border-stone-200 min-h-screen flex flex-col fixed h-full top-0 left-0">
-        <div class="p-6 border-b border-stone-200">
-            <div class="flex items-center gap-3">
-                <img src="logo.png" alt="Logo" class="h-12 w-auto object-contain" onerror="this.style.display='none'">
-                <span class="font-serif text-xl font-bold text-gray-900">VAL ADMIN</span>
+        <div class="p-4 border-b border-stone-200">
+            <div class="flex items-center gap-2 min-w-0">
+                <img src="logo.png" alt="Logo" class="h-10 w-auto shrink-0 object-contain" onerror="this.style.display='none'">
+                <span class="font-serif text-lg font-bold text-gray-900 leading-tight min-w-0">VAL ADMIN</span>
                 <button id="sidebarClose" type="button" aria-label="Hide navigation menu" class="ml-auto shrink-0 p-2 rounded-lg hover:bg-stone-100 focus:ring-2 focus:ring-brand-pink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
         </div>
-        <nav class="flex-grow p-4 space-y-2">
+        <nav class="flex-grow p-4 space-y-2" aria-label="Admin navigation">
             <a href="#dashboard" id="navDashboard" onclick="switchView('dashboard')" class="block px-4 py-3 bg-pink-50 text-brand-pink font-semibold rounded-lg">Dashboard</a>
-            <a href="#settings" id="navSettings" onclick="switchView('settings')" class="hidden px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">⚙ Settings</a>
-            <a href="#team" id="navTeam" onclick="switchView('settings'); switchSettingsTab('team'); return false;" class="hidden px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">Team Profiles</a>
+            <a href="#settings" id="navSettings" onclick="switchView('settings'); return false;" class="hidden block w-full px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">⚙ Settings</a>
+            <a href="#team" id="navTeam" onclick="switchView('settings'); switchSettingsTab('team'); return false;" class="hidden block w-full px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">Team Profiles</a>
             <a href="index.html" class="block px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">View Website</a>
         </nav>
         <div class="p-4 border-t border-stone-200">
