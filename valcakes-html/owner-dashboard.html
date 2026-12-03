@@ -53,7 +53,6 @@
         <nav class="flex-grow p-4 space-y-2" aria-label="Admin navigation">
             <a href="#dashboard" id="navDashboard" onclick="switchView('dashboard')" class="block px-4 py-3 bg-pink-50 text-brand-pink font-semibold rounded-lg">Dashboard</a>
             <a href="#settings" id="navSettings" onclick="switchView('settings'); return false;" class="hidden block w-full px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">⚙ Settings</a>
-            <a href="#team" id="navTeam" onclick="switchView('settings'); switchSettingsTab('team'); return false;" class="hidden block w-full px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">Team Profiles</a>
             <a href="index.html" class="block px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">View Website</a>
         </nav>
         <div class="p-4 border-t border-stone-200">
@@ -170,7 +169,7 @@
             <div class="flex justify-between items-center mb-8">
                 <div>
                     <h1 class="font-serif text-3xl font-bold text-gray-900">Settings</h1>
-                    <p class="text-gray-600">Manage store details, notifications, staff access and features.</p>
+                    <p class="text-gray-600">Manage store details, team profiles, notifications, staff access and features.</p>
                 </div>
             </div>
 
@@ -319,7 +318,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
                     <div>
                         <h2 class="font-serif text-xl font-bold text-gray-900">Team Profiles</h2>
-                        <p class="text-sm text-gray-500">Edit names, roles, biographies and pictures shown on the About Us page.</p>
+                        <p class="text-sm text-gray-500">Add as many people as needed, or edit and remove existing profiles. Manage names, roles, descriptions and photos shown on About Us.</p>
                     </div>
                     <button type="button" onclick="addTeamProfile()" class="bg-brand-pink text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Add Member</button>
                 </div>
@@ -464,7 +463,7 @@
             window.location.href = 'login.html';
         } else {
             document.getElementById('adminName').innerText = `Welcome, ${user.full_name} (${user.role})`;
-            if (isAdmin) { document.getElementById('navSettings').classList.remove('hidden'); document.getElementById('navTeam').classList.remove('hidden'); }
+            if (isAdmin) document.getElementById('navSettings').classList.remove('hidden');
         }
 
         // 2. Fetch Data on Load
@@ -1246,7 +1245,7 @@ async function deleteCategory(id) {
                     body: JSON.stringify({
                         name: '', role: 'New Team Member',
                         description: 'Add a description for this team member.',
-                        display_order: teamMembers.length + 1,
+                        display_order: Math.min(65535, Math.max(0, ...teamMembers.map(member => Number(member.display_order) || 0)) + 1),
                         is_visible: false
                     }),
                 });
