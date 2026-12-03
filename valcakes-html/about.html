@@ -186,7 +186,7 @@
                 <h2 id="team-heading" class="font-serif text-3xl md:text-4xl font-bold text-gray-900 mb-4">Meet Our Team</h2>
                 <p class="text-gray-600 max-w-2xl mx-auto leading-relaxed">From baking and design to technology, marketing and delivery, every role helps make your VAL Cakes experience special.</p>
             </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div id="teamGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <article class="bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg transition p-7 text-center flex flex-col items-center">
                     <div class="w-20 h-20 rounded-full bg-pink-50 text-brand-pink flex items-center justify-center mb-5" aria-hidden="true">
                         <span class="font-serif text-2xl font-bold">01</span>
@@ -259,5 +259,57 @@
         </div>
     </footer>
 
+    <script src="config.js"></script>
+    <script>
+    (async function loadPublicTeam() {
+        const grid = document.getElementById('teamGrid');
+        if (!grid) return;
+        try {
+            const response = await fetch(SETTINGS_API + 'team/');
+            if (!response.ok) return; // Keep existing role cards as a graceful fallback.
+            const members = await response.json();
+            if (!Array.isArray(members)) return;
+            grid.replaceChildren();
+            if (!members.length) {
+                grid.closest('section').hidden = true;
+                return;
+            }
+            members.forEach((member, index) => {
+                const article = document.createElement('article');
+                article.className = 'bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg transition p-7 text-center flex flex-col items-center';
+                if (member.image && /^https:\/\//.test(member.image)) {
+                    const img = document.createElement('img');
+                    img.src = member.image;
+                    img.alt = member.name ? member.name + ' - ' + member.role : member.role;
+                    img.loading = 'lazy';
+                    img.className = 'w-24 h-24 rounded-full object-cover mb-5 border-4 border-pink-50';
+                    article.appendChild(img);
+                } else {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'w-20 h-20 rounded-full bg-pink-50 text-brand-pink flex items-center justify-center mb-5 font-serif text-2xl font-bold';
+                    fallback.textContent = String(index + 1).padStart(2, '0');
+                    article.appendChild(fallback);
+                }
+                if (member.name) {
+                    const name = document.createElement('h3');
+                    name.className = 'font-serif text-xl font-bold text-gray-900 mb-1';
+                    name.textContent = member.name;
+                    article.appendChild(name);
+                }
+                const role = document.createElement('p');
+                role.className = 'font-semibold text-brand-pink mb-3';
+                role.textContent = member.role;
+                article.appendChild(role);
+                const desc = document.createElement('p');
+                desc.className = 'text-gray-600 text-sm leading-relaxed';
+                desc.textContent = member.description;
+                article.appendChild(desc);
+                grid.appendChild(article);
+            });
+        } catch (error) {
+            console.warn('Team profiles unavailable; displaying default cards.', error);
+        }
+    })();
+    </script>
 </body>
 </html>
