@@ -47,6 +47,18 @@ INSTALLED_APPS = [
     'site_settings',
 ]
 
+ALLOWED_HOSTS = [
+    "api.valcakes.org",
+    "val-app.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
+
+CORS_ALLOWED_ORIGINS = [
+    "https://www.valcakes.org",
+    "https://valcakes.org",
+]
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',  # WhiteNoise middleware

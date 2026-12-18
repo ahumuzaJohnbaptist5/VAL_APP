@@ -1,0 +1,274 @@
+[
+{
+  "model": "admin.logentry",
+  "pk": 6,
+  "fields": {
+    "action_time": "2026-07-11T13:08:56.038Z",
+    "user": 6,
+    "content_type": 6,
+    "object_id": "6",
+    "object_repr": "AHUMUZA",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Full name\", \"Email\", \"Role\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 7,
+  "fields": {
+    "action_time": "2026-07-11T16:40:40.226Z",
+    "user": 6,
+    "content_type": 8,
+    "object_id": "4",
+    "object_repr": "butto",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Image\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 8,
+  "fields": {
+    "action_time": "2026-11-18T13:38:01.547Z",
+    "user": 7,
+    "content_type": 7,
+    "object_id": "2",
+    "object_repr": "TOOLS",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 9,
+  "fields": {
+    "action_time": "2026-11-18T13:40:43.493Z",
+    "user": 7,
+    "content_type": 7,
+    "object_id": "1",
+    "object_repr": "baking supplies",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 10,
+  "fields": {
+    "action_time": "2026-11-18T13:41:18.824Z",
+    "user": 7,
+    "content_type": 7,
+    "object_id": "3",
+    "object_repr": "CAKES",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "users.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$vyWyHj0N23KW68czBiqi0m$nfiQNFDW/HGyvpo67myA3r7layKJLJDgCsKOQCpD7bw=",
+    "last_login": null,
+    "is_superuser": true,
+    "full_name": "AHUMUZA JOHN BAPTIST",
+    "phone_number": "O775523720",
+    "email": "jbrocodes@gmail.com",
+    "role": "admin",
+    "is_approved": true,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-07-11T10:22:30.563Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$Dinw1OROarwk4z8RPPeCGF$4zIqd/fioUWAndW2kNfKbk7RaqqWX4QJSbHm2n0jOEY=",
+    "last_login": "2026-07-12T06:02:58.148Z",
+    "is_superuser": true,
+    "full_name": "AHUMUZA",
+    "phone_number": "0781092499",
+    "email": "luthercorp@gmail.com",
+    "role": "admin",
+    "is_approved": true,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-07-11T13:07:08.550Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$xnsZhSxERhEGHebavCuvnY$swk/8ShxFwRFrzV5EBe4uNW4t1RGqT14MEsUlRxC/ME=",
+    "last_login": "2026-11-18T13:37:21.963Z",
+    "is_superuser": true,
+    "full_name": "AHUMUZA JOHNBAPTIST",
+    "phone_number": "0775523720",
+    "email": null,
+    "role": "admin",
+    "is_approved": true,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-11-18T13:36:56.930Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$MgQJd5Mtu4ZomZAqEVD7ML$LAmWjsnc2glzokIqHzbN3hqw16kqX6OjzzYyflzQdn0=",
+    "last_login": null,
+    "is_superuser": false,
+    "full_name": "Magala Brain",
+    "phone_number": "0785876345",
+    "email": "jbrocodes@gmail.com",
+    "role": "customer",
+    "is_approved": true,
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-11-19T17:47:47.002Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "shop.shopcategory",
+  "pk": 3,
+  "fields": {
+    "name": "CAKES",
+    "description": "Different types of cakes to select from"
+  }
+},
+{
+  "model": "shop.shopcategory",
+  "pk": 4,
+  "fields": {
+    "name": "CUPCAKES",
+    "description": ""
+  }
+},
+{
+  "model": "shop.shopcategory",
+  "pk": 5,
+  "fields": {
+    "name": "BIRTHDAY CAKES",
+    "description": ""
+  }
+},
+{
+  "model": "shop.shopcategory",
+  "pk": 6,
+  "fields": {
+    "name": "WEDDING CAKES",
+    "description": ""
+  }
+},
+{
+  "model": "shop.shopcategory",
+  "pk": 7,
+  "fields": {
+    "name": "CONVOCATION CAKES",
+    "description": ""
+  }
+},
+{
+  "model": "shop.shopitem",
+  "pk": 4,
+  "fields": {
+    "name": "butto",
+    "description": "frying",
+    "price": "5000.00",
+    "category": null,
+    "image": "shop_items/Butto_small.jpeg",
+    "in_stock": true,
+    "stock_quantity": 12
+  }
+},
+{
+  "model": "shop.shopitem",
+  "pk": 9,
+  "fields": {
+    "name": "chappatti",
+    "description": "handmade",
+    "price": "1000.00",
+    "category": null,
+    "image": "shop_items/chappatti_xXnfKDm.jpeg",
+    "in_stock": true,
+    "stock_quantity": 50
+  }
+},
+{
+  "model": "shop.cakeorder",
+  "pk": 1,
+  "fields": {
+    "customer": 8,
+    "customer_name": "Magala Brain",
+    "customer_phone": "0785876345",
+    "customer_email": "jbrocodes@gmail.com",
+    "delivery_address": "Rwamukundi Upper",
+    "payment_method": "momo",
+    "status": "approved",
+    "quoted_price": "3000.00",
+    "quote_message": "includes package",
+    "created_at": "2026-11-19T17:52:17.001Z",
+    "updated_at": "2026-11-19T17:56:50.804Z"
+  }
+},
+{
+  "model": "shop.cakeorderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "cake": 4,
+    "cake_name": "butto",
+    "quantity": 1,
+    "base_price": "5000.00",
+    "custom_edits": "hello"
+  }
+},
+{
+  "model": "site_settings.storesettings",
+  "pk": 1,
+  "fields": {
+    "store_name": "Val Cakes",
+    "contact_email": "",
+    "contact_phone": "",
+    "address": "",
+    "currency": "UGX",
+    "about_text": "",
+    "updated_at": "2026-11-20T06:00:43.647Z"
+  }
+},
+{
+  "model": "site_settings.notificationsettings",
+  "pk": 1,
+  "fields": {
+    "staff_email": "",
+    "send_new_order_emails": true,
+    "send_quote_emails": true,
+    "default_quote_message": "",
+    "updated_at": "2026-11-20T06:06:14.215Z"
+  }
+},
+{
+  "model": "site_settings.featuresettings",
+  "pk": 1,
+  "fields": {
+    "cake_orders_enabled": true,
+    "quotes_enabled": true,
+    "wholesale_shop_enabled": true,
+    "allow_customer_registration": true,
+    "maintenance_mode": false,
+    "updated_at": "2026-11-20T06:00:43.657Z"
+  }
+}
+]
