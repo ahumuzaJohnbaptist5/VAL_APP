@@ -24,20 +24,35 @@
             }
         }
     </script>
+    <style>
+        #adminSidebar { z-index: 40; overflow-y: auto; }
+        #adminSidebar nav > a { display: block; width: 100%; clear: both; white-space: normal; line-height: 1.4; }
+        #adminSidebar nav > a.hidden { display: none; }
+        #adminSidebar[hidden], #sidebarBackdrop[hidden] { display: none !important; }
+        #dashboardMain { min-width: 0; width: 100%; margin-left: 16rem; }
+        body.sidebar-collapsed #dashboardMain { margin-left: 0; }
+        #sidebarToggle { min-width: 44px; min-height: 44px; }
+        @media (max-width: 767px) {
+            #dashboardMain { margin-left: 0; }
+            #adminSidebar { width: min(80vw, 16rem); }
+            #dashboardView > :first-child { flex-wrap: wrap; gap: 12px; }
+        }
+    </style>
 </head>
 <body class="font-sans text-gray-800 bg-stone-100 min-h-screen flex">
 
     <!-- Sidebar -->
-    <aside class="w-64 bg-white border-r border-stone-200 min-h-screen flex flex-col fixed h-full">
-        <div class="p-6 border-b border-stone-200">
-            <div class="flex items-center gap-3">
-                <img src="logo.png" alt="Logo" class="h-12 w-auto object-contain" onerror="this.style.display='none'">
-                <span class="font-serif text-xl font-bold text-gray-900">VAL ADMIN</span>
+    <aside id="adminSidebar" class="w-64 bg-white border-r border-stone-200 min-h-screen flex flex-col fixed h-full top-0 left-0">
+        <div class="p-4 border-b border-stone-200">
+            <div class="flex items-center gap-2 min-w-0">
+                <img src="logo.png" alt="Logo" class="h-10 w-auto shrink-0 object-contain" onerror="this.style.display='none'">
+                <span class="font-serif text-lg font-bold text-gray-900 leading-tight min-w-0">VAL ADMIN</span>
+                <button id="sidebarClose" type="button" aria-label="Hide navigation menu" class="ml-auto shrink-0 p-2 rounded-lg hover:bg-stone-100 focus:ring-2 focus:ring-brand-pink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
         </div>
-        <nav class="flex-grow p-4 space-y-2">
+        <nav class="flex-grow p-4 space-y-2" aria-label="Admin navigation">
             <a href="#dashboard" id="navDashboard" onclick="switchView('dashboard')" class="block px-4 py-3 bg-pink-50 text-brand-pink font-semibold rounded-lg">Dashboard</a>
-            <a href="#settings" id="navSettings" onclick="switchView('settings')" class="hidden px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">⚙ Settings</a>
+            <a href="#settings" id="navSettings" onclick="switchView('settings'); return false;" class="hidden block w-full px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">⚙ Settings</a>
             <a href="index.html" class="block px-4 py-3 text-gray-600 hover:bg-stone-50 rounded-lg transition">View Website</a>
         </nav>
         <div class="p-4 border-t border-stone-200">
@@ -48,7 +63,14 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-grow ml-64 p-8">
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30" hidden aria-hidden="true"></div>
+    <main id="dashboardMain" class="flex-grow p-3 sm:p-5 md:p-8">
+      <div class="sticky top-0 z-20 flex items-center gap-3 py-2 mb-4 bg-stone-100">
+        <button id="sidebarToggle" type="button" aria-controls="adminSidebar" aria-expanded="true" aria-label="Hide navigation menu" class="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white shadow-sm hover:bg-pink-50 focus:ring-2 focus:ring-brand-pink">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="text-sm font-semibold text-gray-600">Menu</span>
+      </div>
      <div id="dashboardView">
         <!-- Header -->
         <div class="flex justify-between items-center mb-8">
@@ -90,7 +112,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden mb-8">
             <div class="flex justify-between items-center p-6 border-b border-stone-200">
                 <h2 class="font-serif text-xl font-bold text-gray-900">Shop Items</h2>
-                <button onclick="openModal('itemModal')" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition">+ Add Item</button>
+                <button onclick="openItemEditor()" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition">+ Add Item</button>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
@@ -147,13 +169,14 @@
             <div class="flex justify-between items-center mb-8">
                 <div>
                     <h1 class="font-serif text-3xl font-bold text-gray-900">Settings</h1>
-                    <p class="text-gray-600">Manage store details, notifications, staff access and features.</p>
+                    <p class="text-gray-600">Manage store details, team profiles, notifications, staff access and features.</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap gap-2 mb-6">
                 <button type="button" onclick="switchSettingsTab('store')" id="tab-store" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-gray-900 text-white">Store</button>
                 <button type="button" onclick="switchSettingsTab('notifications')" id="tab-notifications" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-stone-200 hover:bg-stone-50">Notifications</button>
+                <button type="button" onclick="switchSettingsTab('team')" id="tab-team" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-stone-200 hover:bg-stone-50">Meet the Team</button>
                 <button type="button" onclick="switchSettingsTab('staff')" id="tab-staff" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-stone-200 hover:bg-stone-50">Staff &amp; Approvals</button>
                 <button type="button" onclick="switchSettingsTab('features')" id="tab-features" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-stone-200 hover:bg-stone-50">Features &amp; Access</button>
                 <button type="button" onclick="switchSettingsTab('incoming')" id="tab-incoming" class="settings-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white text-gray-600 border border-stone-200 hover:bg-stone-50">Incoming</button>
@@ -290,6 +313,18 @@
                 </div>
             </section>
 
+            <!-- Team profile editing -->
+            <section id="panel-team" class="settings-panel hidden bg-white rounded-xl shadow-sm border border-stone-200 p-4 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                    <div>
+                        <h2 class="font-serif text-xl font-bold text-gray-900">Team Profiles</h2>
+                        <p class="text-sm text-gray-500">Add as many people as needed, or edit and remove existing profiles. Manage names, roles, descriptions and photos shown on About Us.</p>
+                    </div>
+                    <button type="button" onclick="addTeamProfile()" class="bg-brand-pink text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Add Member</button>
+                </div>
+                <div id="teamEditorList" class="grid grid-cols-1 lg:grid-cols-2 gap-5"><p class="text-gray-500">Open this tab to load your team.</p></div>
+            </section>
+
             <!-- Incoming features -->
             <section id="panel-incoming" class="settings-panel hidden">
                 <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-6 mb-6">
@@ -324,9 +359,9 @@
     </div>
 
     <!-- Add Item Modal -->
-    <div id="itemModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-2xl">
-            <h3 class="font-serif text-xl font-bold mb-4">Add New Item</h3>
+    <div id="itemModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 overflow-y-auto">
+        <div class="bg-white rounded-xl p-4 sm:p-6 w-full max-w-lg shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <h3 id="itemModalTitle" class="font-serif text-xl font-bold mb-4">Add New Item</h3>
             <form id="itemForm" class="space-y-4">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Item Name</label>
@@ -341,25 +376,26 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Price (UGX)</label>
-                        <input type="number" id="itemPrice" placeholder="50000" required class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none">
+                        <input type="number" min="0" step="0.01" id="itemPrice" placeholder="50000" required class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Stock Quantity</label>
-                        <input type="number" id="itemStock" placeholder="100" required class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none">
+                        <input type="number" min="0" step="1" id="itemStock" placeholder="100" required class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none">
                     </div>
                 </div>
                 
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Category</label>
-                    <select id="itemCategory" required class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none bg-white">
-                        <option value="">Select Category</option>
+                    <select id="itemCategory" class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none bg-white">
+                        <option value="">Uncategorized</option>
                     </select>
                 </div>
                 
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Product Image</label>
                     <input type="file" id="itemImage" accept="image/*" class="w-full p-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-pink outline-none bg-white text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Accepted: JPG, PNG, JPEG (Max 5MB)</p>
+                    <img id="existingItemImage" class="hidden w-20 h-20 object-cover rounded-lg mt-2" alt="Current product image">
+                    <p id="itemImageHint" class="text-xs text-gray-500 mt-1">Accepted: JPG, PNG, JPEG (Max 8 MB)</p>
                 </div>
                 
                 <label class="flex items-center gap-2 cursor-pointer">
@@ -673,7 +709,7 @@ async function fetchCategories() {
         const select = document.getElementById('itemCategory');
         
         list.innerHTML = '';
-        select.innerHTML = '<option value="">Select Category</option>';
+        select.innerHTML = '<option value="">Uncategorized</option>';
 
         data.forEach(cat => {
             list.innerHTML += `
@@ -686,6 +722,39 @@ async function fetchCategories() {
     } catch (err) { 
         console.error('Error fetching categories', err); 
     }
+}
+
+let editableItems = new Map();
+function openItemEditor(id = null) {
+    if (!isAdmin) return;
+    const form = document.getElementById('itemForm');
+    if (form.dataset.submitting === 'true') return;
+    const item = id === null ? null : editableItems.get(Number(id));
+    if (id !== null && !item) { alert('Item not found. Refresh and try again.'); return; }
+    form.reset();
+    form.dataset.itemId = item ? String(item.id) : '';
+    document.getElementById('itemModalTitle').textContent = item ? 'Edit Item' : 'Add New Item';
+    form.querySelector('[type="submit"]').textContent = item ? 'Save Changes' : 'Save Item';
+    const preview = document.getElementById('existingItemImage');
+    preview.classList.add('hidden');
+    preview.removeAttribute('src');
+    document.getElementById('itemImageHint').textContent = item
+        ? 'Leave empty to keep the current image. Max 8 MB.'
+        : 'Accepted: JPG, PNG, JPEG (Max 8 MB)';
+    if (item) {
+        document.getElementById('itemName').value = item.name;
+        document.getElementById('itemDesc').value = item.description || '';
+        document.getElementById('itemPrice').value = item.price;
+        document.getElementById('itemStock').value = item.stock_quantity;
+        const category = document.getElementById('itemCategory');
+        if (item.category != null && !Array.from(category.options).some(option => option.value === String(item.category))) {
+            category.add(new Option(item.category_name || 'Current category', String(item.category)));
+        }
+        category.value = item.category == null ? '' : String(item.category);
+        document.getElementById('itemInStock').checked = item.in_stock;
+        if (item.image) { preview.src = item.image; preview.classList.remove('hidden'); }
+    }
+    openModal('itemModal');
 }
 
 async function fetchItems() {
@@ -717,6 +786,7 @@ async function fetchItems() {
         console.log('=== ITEMS FROM API ===');
         console.log(data);
         
+        editableItems = new Map(data.map(item => [Number(item.id), item]));
         document.getElementById('totalItems').innerText = data.length;
         const tbody = document.getElementById('itemsTableBody');
         tbody.innerHTML = '';
@@ -731,10 +801,10 @@ const imageUrl = item.image ? encodeURI(item.image) : 'data:image/svg+xml,%3Csvg
             tbody.innerHTML += `
                 <tr class="hover:bg-stone-50">
                     <td class="p-4">
-                        <img src="${imageUrl}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg border border-stone-200" onerror="this.style.display='none'">
+                        <img src="${imageUrl}" alt="${escapeHtml(item.name)}" class="w-12 h-12 object-cover rounded-lg border border-stone-200" onerror="this.style.display='none'">
                     </td>
-                    <td class="p-4 font-medium text-gray-900">${item.name}</td>
-                    <td class="p-4 text-gray-600">${item.category_name || 'Uncategorized'}</td>
+                    <td class="p-4 font-medium text-gray-900">${escapeHtml(item.name)}</td>
+                    <td class="p-4 text-gray-600">${escapeHtml(item.category_name || 'Uncategorized')}</td>
                     <td class="p-4 font-semibold">${parseInt(item.price).toLocaleString()}</td>
                     <td class="p-4">${item.stock_quantity}</td>
                     <td class="p-4">
@@ -743,7 +813,7 @@ const imageUrl = item.image ? encodeURI(item.image) : 'data:image/svg+xml,%3Csvg
                         </span>
                     </td>
                     <td class="p-4 text-right">
-                        <button onclick="deleteItem(${item.id})" class="text-red-500 hover:text-red-700 font-semibold text-xs">Delete</button>
+                        ${isAdmin ? `<button onclick="openItemEditor(${Number(item.id)})" class="px-3 py-2 mr-2 rounded-lg bg-pink-50 text-pink-700 font-semibold text-sm">Edit</button><button onclick="deleteItem(${Number(item.id)})" class="px-3 py-2 text-red-600 font-semibold text-sm">Delete</button>` : ''}
                     </td>
                 </tr>`;
         });
@@ -789,6 +859,7 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
     const submitButton = form.querySelector('[type="submit"]');
     if (form.dataset.submitting === 'true') return;
     
+    const itemId = form.dataset.itemId;
     const formData = new FormData();
     formData.append('name', document.getElementById('itemName').value);
     formData.append('description', document.getElementById('itemDesc').value);
@@ -800,9 +871,9 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
     // Handle image file
     const imageFile = document.getElementById('itemImage').files[0];
     if (imageFile) {
-        // Check file size (max 5MB)
-        if (imageFile.size > 5 * 1024 * 1024) {
-            alert('Image file is too large. Max size is 5MB.');
+        // Check file size (max 8 MB)
+        if (imageFile.size > 8 * 1024 * 1024) {
+            alert('Image file is too large. Max size is 8 MB.');
             return;
         }
         formData.append('image', imageFile);
@@ -820,8 +891,8 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
     form.dataset.submitting = 'true';
     if (submitButton) submitButton.disabled = true;
     try {
-        const response = await authFetch(API_BASE + 'items/', {
-            method: 'POST',
+        const response = await authFetch(API_BASE + (itemId ? `items/${itemId}/` : 'items/'), {
+            method: itemId ? 'PATCH' : 'POST',
             headers: { 
                 'Authorization': `Bearer ${localStorage.getItem('access_token')}`
                 // IMPORTANT: Don't set Content-Type header - browser sets it automatically for FormData
@@ -834,16 +905,16 @@ document.getElementById('itemForm').addEventListener('submit', async (e) => {
         console.log('📥 Response data:', responseData);
         
         if (!response.ok) {
-            throw new Error(responseData.detail || responseData.image?.[0] || 'Failed to add item');
+            throw new Error(responseData.detail || Object.entries(responseData).map(([key, value]) => key + ': ' + value).join('; ') || 'Failed to save item');
         }
         
         closeModal('itemModal');
         document.getElementById('itemForm').reset();
         await fetchItems();
-        alert('Item added successfully!');
+        alert(itemId ? 'Item updated successfully!' : 'Item added successfully!');
     } catch (err) { 
-        console.error('❌ Error adding item:', err);
-        alert('Failed to add item: ' + err.message);
+        console.error('❌ Error saving item:', err);
+        alert('Failed to save item: ' + err.message);
     } finally {
         form.dataset.submitting = 'false';
         if (submitButton) submitButton.disabled = false;
@@ -925,12 +996,13 @@ async function deleteCategory(id) {
         }
 
         function switchSettingsTab(tab) {
-            ['store', 'notifications', 'staff', 'features', 'incoming'].forEach(name => {
+            ['store', 'notifications', 'staff', 'team', 'features', 'incoming'].forEach(name => {
                 document.getElementById('panel-' + name).classList.toggle('hidden', name !== tab);
                 document.getElementById('tab-' + name).className = name === tab ? TAB_ACTIVE : TAB_BASE;
             });
             showSettingsMessage('', false);
             if (tab === 'staff') loadStaff();
+            if (tab === 'team') loadTeamProfiles();
         }
 
         async function loadSettings() {
@@ -1020,6 +1092,179 @@ async function deleteCategory(id) {
                 button.disabled = false;
                 button.innerText = originalText;
             }
+        }
+
+
+        // Team profiles: all modifications require the existing admin JWT.
+        let teamMembers = [];
+        const teamEndpoint = SETTINGS_API + 'team/manage/';
+
+        async function loadTeamProfiles() {
+            const list = document.getElementById('teamEditorList');
+            list.innerHTML = '<p class="text-gray-500">Loading team profiles...</p>';
+            try {
+                const response = await settingsFetch(teamEndpoint, {headers: settingsHeaders(false)});
+                if (!response.ok) throw new Error('Unable to load team profiles. Check your admin permissions.');
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error('Invalid team response.');
+                teamMembers = data;
+                renderTeamEditors();
+            } catch (error) {
+                list.textContent = error.message;
+                showSettingsMessage(error.message, true);
+            }
+        }
+
+        function renderTeamEditors() {
+            const list = document.getElementById('teamEditorList');
+            list.replaceChildren();
+            if (!teamMembers.length) {
+                list.textContent = 'No profiles yet. Choose Add Member to create one.';
+                return;
+            }
+            teamMembers.forEach(member => {
+                const form = document.createElement('form');
+                form.className = 'team-editor border border-stone-200 rounded-xl p-4 space-y-3';
+                form.dataset.memberId = member.id;
+                const preview = document.createElement('div');
+                preview.className = 'flex items-center gap-3';
+                const image = document.createElement('img');
+                image.className = 'team-preview w-20 h-20 object-cover rounded-full bg-pink-50 border-2 border-pink-100';
+                image.alt = 'Team profile preview';
+                if (member.image && member.image.startsWith('https://')) image.src = member.image;
+                else image.hidden = true;
+                const photoLabel = document.createElement('span');
+                photoLabel.className = 'text-sm text-gray-500';
+                photoLabel.textContent = image.hidden ? 'No photo selected' : 'Current profile picture';
+                preview.append(image, photoLabel);
+                const fields = [
+                    ['name', 'Full name', 'text', member.name || ''],
+                    ['role', 'Position / role', 'text', member.role || ''],
+                    ['description', 'Short description', 'textarea', member.description || ''],
+                    ['display_order', 'Display order', 'number', member.display_order ?? 0]
+                ];
+                for (const [field, labelText, kind, value] of fields) {
+                    const label = document.createElement('label');
+                    label.className = 'block text-sm font-semibold text-gray-700';
+                    label.textContent = labelText;
+                    const control = document.createElement(kind === 'textarea' ? 'textarea' : 'input');
+                    if (kind !== 'textarea') control.type = kind;
+                    control.name = field;
+                    control.value = value;
+                    control.className = 'block w-full p-2.5 mt-1 border border-stone-300 rounded-lg';
+                    if (kind === 'textarea') control.rows = 3;
+                    if (field === 'role' || field === 'description') control.required = true;
+                    if (field === 'description') control.maxLength = 600;
+                    if (field === 'name' || field === 'role') control.maxLength = 120;
+                    if (field === 'display_order') { control.min = 0; control.max = 65535; }
+                    label.appendChild(control);
+                    form.appendChild(label);
+                }
+                const photo = document.createElement('label');
+                photo.className = 'block text-sm font-semibold text-gray-700';
+                photo.textContent = 'Replace photo (JPG, PNG, WebP; max 8 MB)';
+                const upload = document.createElement('input');
+                upload.type = 'file';
+                upload.name = 'image';
+                upload.accept = 'image/jpeg,image/png,image/webp';
+                upload.className = 'block w-full mt-1 text-sm';
+                upload.addEventListener('change', () => {
+                    const selected = upload.files[0];
+                    if (!selected) return;
+                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type) || selected.size > 8 * 1024 * 1024) {
+                        showSettingsMessage('Select a JPG, PNG or WebP image under 8 MB.', true);
+                        upload.value = '';
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => { image.src = reader.result; image.hidden = false; photoLabel.textContent = 'New picture selected'; };
+                    reader.readAsDataURL(selected);
+                });
+                photo.appendChild(upload);
+                form.prepend(preview);
+                form.appendChild(photo);
+
+                const visible = document.createElement('label');
+                visible.className = 'flex items-center gap-2 text-sm font-semibold';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'is_visible';
+                checkbox.checked = member.is_visible;
+                visible.append(checkbox, document.createTextNode('Show on About Us'));
+                form.appendChild(visible);
+                const actions = document.createElement('div');
+                actions.className = 'flex flex-wrap gap-2 pt-2';
+                const save = document.createElement('button');
+                save.type = 'submit';
+                save.className = 'px-4 py-2 rounded-lg bg-brand-pink text-white font-semibold text-sm';
+                save.textContent = 'Save profile';
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'px-4 py-2 rounded-lg border border-red-200 text-red-700 text-sm';
+                remove.textContent = 'Delete';
+                remove.addEventListener('click', () => deleteTeamProfile(member.id));
+                actions.append(save, remove);
+                form.appendChild(actions);
+                form.addEventListener('submit', event => saveTeamProfile(event, member.id));
+                list.appendChild(form);
+            });
+        }
+
+        async function saveTeamProfile(event, id) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+            const data = new FormData();
+            for (const field of ['name', 'role', 'description', 'display_order'])
+                data.set(field, form.elements.namedItem(field).value.trim());
+            data.set('is_visible', form.elements.namedItem('is_visible').checked ? 'true' : 'false');
+            const file = form.elements.namedItem('image').files[0];
+            if (file) data.set('image', file);
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const response = await settingsFetch(teamEndpoint + id + '/', {
+                    method: 'PATCH',
+                    headers: settingsHeaders(false),
+                    body: data,
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(JSON.stringify(result));
+                showSettingsMessage('Team profile saved and published.', false);
+                await loadTeamProfiles();
+            } catch (error) {
+                showSettingsMessage('Could not save profile: ' + error.message, true);
+            } finally { button.disabled = false; }
+        }
+
+        async function addTeamProfile() {
+            try {
+                const response = await settingsFetch(teamEndpoint, {
+                    method: 'POST',
+                    headers: settingsHeaders(true),
+                    body: JSON.stringify({
+                        name: '', role: 'New Team Member',
+                        description: 'Add a description for this team member.',
+                        display_order: Math.min(65535, Math.max(0, ...teamMembers.map(member => Number(member.display_order) || 0)) + 1),
+                        is_visible: false
+                    }),
+                });
+                if (!response.ok) throw new Error('Could not create a team member.');
+                await loadTeamProfiles();
+                showSettingsMessage('Draft team member created. Edit their details, then make them visible.', false);
+            } catch (error) { showSettingsMessage(error.message, true); }
+        }
+
+        async function deleteTeamProfile(id) {
+            if (!confirm('Permanently delete this team profile?')) return;
+            try {
+                const response = await settingsFetch(teamEndpoint + id + '/', {
+                    method: 'DELETE', headers: settingsHeaders(false)
+                });
+                if (!response.ok) throw new Error('Unable to delete team profile.');
+                await loadTeamProfiles();
+                showSettingsMessage('Team member deleted.', false);
+            } catch (error) { showSettingsMessage(error.message, true); }
         }
 
         async function loadStaff() {
@@ -1124,6 +1369,42 @@ async function deleteCategory(id) {
                 showSettingsMessage(err.message, true);
             }
         }
+    </script>
+    <script>
+        (() => {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const close = document.getElementById('sidebarClose');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const mobile = window.matchMedia('(max-width: 767px)');
+            let desktopOpen = true;
+            let open = !mobile.matches;
+
+            function setOpen(value, returnFocus = false) {
+                open = value;
+                if (!mobile.matches) desktopOpen = open;
+                sidebar.hidden = !open;
+                backdrop.hidden = !(mobile.matches && open);
+                document.body.classList.toggle('sidebar-collapsed', !open);
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.setAttribute('aria-label', open ? 'Hide navigation menu' : 'Show navigation menu');
+                if (!open && returnFocus) toggle.focus();
+            }
+
+            toggle.addEventListener('click', () => setOpen(!open));
+            close.addEventListener('click', () => setOpen(false, true));
+            backdrop.addEventListener('click', () => setOpen(false, true));
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && open) setOpen(false, true);
+            });
+            sidebar.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (mobile.matches) setOpen(false, true);
+                });
+            });
+            mobile.addEventListener('change', () => setOpen(!mobile.matches && desktopOpen));
+            setOpen(open);
+        })();
     </script>
 </body>
 </html>

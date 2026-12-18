@@ -2,13 +2,16 @@ from rest_framework import status
 from django.db import transaction
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from django.shortcuts import get_object_or_404
 
 from core.permissions import IsAdmin
-from .models import FeatureSettings, NotificationSettings, StoreSettings
+from .models import FeatureSettings, NotificationSettings, StoreSettings, TeamMember
 from .serializers import (
     FeatureSettingsSerializer,
     NotificationSettingsSerializer,
     StoreSettingsSerializer,
+    TeamMemberSerializer,
 )
 
 
@@ -98,3 +101,45 @@ class PublicSettingsView(APIView):
                 'maintenance_mode': features.maintenance_mode,
             },
         })
+
+
+class PublicTeamView(APIView):
+    """Public profiles shown on About Us; no user information beyond these cards."""
+    permission_classes = []
+
+    def get(self, request):
+        profiles = TeamMember.objects.filter(is_visible=True)
+        return Response(TeamMemberSerializer(profiles, many=True, context={'request': request}).data)
+
+
+class AdminTeamView(APIView):
+    """Manage team profiles without giving unauthenticated users write access."""
+    permission_classes = [IsAdmin]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get(self, request):
+        profiles = TeamMember.objects.all()
+        return Response(TeamMemberSerializer(profiles, many=True, context={'request': request}).data)
+
+    def post(self, request):
+        serializer = TeamMemberSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        profile = serializer.save()
+        return Response(TeamMemberSerializer(profile, context={'request': request}).data, status=status.HTTP_201_CREATED)
+
+
+class AdminTeamDetailView(APIView):
+    permission_classes = [IsAdmin]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def patch(self, request, pk):
+        profile = get_object_or_404(TeamMember, pk=pk)
+        serializer = TeamMemberSerializer(profile, data=request.data, partial=True, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request, pk):
+        profile = get_object_or_404(TeamMember, pk=pk)
+        profile.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

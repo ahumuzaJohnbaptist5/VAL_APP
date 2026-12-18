@@ -51,3 +51,20 @@ class FeatureSettings(SingletonSettings):
 
     def __str__(self):
         return 'Feature settings'
+
+
+class TeamMember(models.Model):
+    """Public About Us team profile managed from the admin dashboard."""
+    name = models.CharField(max_length=120, blank=True)
+    role = models.CharField(max_length=120)
+    description = models.TextField(max_length=600)
+    image = models.ImageField(upload_to='team/', blank=True, null=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_visible = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return self.name or self.role
