@@ -77,6 +77,22 @@
 
     </main>
 
+
+    <!-- Sign-in prompt shown before guests can customize an item -->
+    <dialog id="customizeAccountPrompt" aria-labelledby="customizeAccountTitle" aria-describedby="customizeAccountDescription" class="w-[calc(100%-2rem)] max-w-sm p-0 rounded-2xl shadow-2xl border border-stone-200 bg-white text-gray-900 backdrop:bg-black/60">
+        <div class="relative p-6 sm:p-8 text-center">
+            <form method="dialog">
+                <button type="submit" aria-label="Close account prompt" class="absolute top-3 right-3 w-10 h-10 rounded-full text-2xl text-gray-500 hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-brand-pink">&times;</button>
+            </form>
+            <h2 id="customizeAccountTitle" class="font-serif text-2xl font-bold mt-4 mb-3">Sign in to customize</h2>
+            <p id="customizeAccountDescription" class="text-gray-600 text-sm leading-relaxed mb-6">Sign in or create an account to customize your selected item and place your order.</p>
+            <div class="flex flex-col gap-3">
+                <a id="customizeSignIn" href="login.html?next=shopping.html" autofocus class="bg-brand-pink text-white py-3 rounded-full font-semibold hover:bg-pink-700 focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2">Sign in</a>
+                <a id="customizeRegister" href="register.html?next=shopping.html" class="border border-brand-pink text-brand-pink py-3 rounded-full font-semibold hover:bg-pink-50 focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2">Create an account</a>
+            </div>
+        </div>
+    </dialog>
+
     <!-- Customize / Add to Cart Modal -->
     <div id="customizeModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl">
@@ -137,6 +153,42 @@
         let allItems = [];
         let allCategories = [];
         let selectedItem = null;
+        const pendingCustomizeKey = 'valcakes_pending_customize_shopping.html';
+        let pendingCustomizeId = null;
+
+        function hasCatalogueSession() {
+            try {
+                return Boolean(localStorage.getItem('access_token') && JSON.parse(localStorage.getItem('user')));
+            } catch {
+                return false;
+            }
+        }
+
+        function promptCustomizeAccount(item) {
+            pendingCustomizeId = String(item.id);
+            document.getElementById('customizeAccountPrompt').showModal();
+        }
+
+        // Save only a product ID in this tab, and only when the visitor chooses to authenticate.
+        for (const id of ['customizeSignIn', 'customizeRegister']) {
+            document.getElementById(id).addEventListener('click', () => {
+                if (pendingCustomizeId !== null) {
+                    try { sessionStorage.setItem(pendingCustomizeKey, pendingCustomizeId); } catch { /* Returning to the catalogue still works. */ }
+                }
+            });
+        }
+
+        function restorePendingCustomization() {
+            if (!hasCatalogueSession()) return;
+            let itemId;
+            try {
+                itemId = sessionStorage.getItem(pendingCustomizeKey);
+                sessionStorage.removeItem(pendingCustomizeKey);
+            } catch { return; }
+            if (itemId === null) return;
+            const item = allItems.find(candidate => String(candidate.id) === itemId);
+            if (item) openCustomizeModal(item);
+        }
 
         async function loadData() {
             try {
@@ -148,6 +200,7 @@
 
                 renderFilters();
                 renderItems('all');
+                restorePendingCustomization();
             } catch (error) {
                 console.error('Error loading data:', error);
                 document.getElementById('itemsGrid').innerHTML = `
@@ -187,7 +240,7 @@
                const imageHtml = item.image 
                     ? `<img src="${encodeURI(item.image)}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.style.display='none'">`
                     : `<div class="w-full h-full bg-stone-200 flex items-center justify-center text-stone-400 text-sm">No Image</div>`;
-                const itemArg = encodeURIComponent(JSON.stringify(item));
+                const itemId = Number(item.id);
                 html += `
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-100 group">
                     <div class="relative h-64 overflow-hidden bg-stone-100">
@@ -205,7 +258,7 @@
                                 <span class="text-2xl font-bold text-brand-pink">${parseInt(item.price).toLocaleString()}</span>
                                 <span class="text-xs text-gray-500 ml-1">UGX</span>
                             </div>
-                            <button onclick="openCustomizeModal(decodeURIComponent('${itemArg}'))" class="bg-gray-900 text-white px-5 py-2 rounded-full hover:bg-brand-pink transition-colors shadow-sm text-sm font-semibold">Customize & Order</button>
+                            <button type="button" data-customize-id="${itemId}" class="bg-gray-900 text-white px-5 py-2 rounded-full hover:bg-brand-pink transition-colors shadow-sm text-sm font-semibold">Customize & Order</button>
                         </div>
                     </div>
                 </div>`;
@@ -225,8 +278,19 @@
             renderItems(categoryId);
         }
 
-        function openCustomizeModal(itemJson) {
-            selectedItem = typeof itemJson === 'string' ? JSON.parse(itemJson) : itemJson;
+        document.getElementById('itemsGrid').addEventListener('click', event => {
+            const button = event.target.closest('button[data-customize-id]');
+            if (!button) return;
+            const item = allItems.find(candidate => String(candidate.id) === button.dataset.customizeId);
+            if (item) openCustomizeModal(item);
+        });
+
+        function openCustomizeModal(item) {
+            if (!hasCatalogueSession()) {
+                promptCustomizeAccount(item);
+                return;
+            }
+            selectedItem = item;
             document.getElementById('customizeItemName').innerText = `Customize: ${selectedItem.name}`;
             document.getElementById('customizeQuantity').value = 1;
             document.getElementById('customizeEdits').value = '';
@@ -245,6 +309,12 @@
         document.getElementById('customizeForm').addEventListener('submit', function (e) {
             e.preventDefault();
             if (!selectedItem) return;
+            if (!hasCatalogueSession()) {
+                const item = selectedItem;
+                closeCustomizeModal();
+                promptCustomizeAccount(item);
+                return;
+            }
             const quantity = Math.max(1, parseInt(document.getElementById('customizeQuantity').value || '1', 10));
             const customEdits = document.getElementById('customizeEdits').value.trim();
 
