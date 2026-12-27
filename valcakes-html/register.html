@@ -70,6 +70,10 @@
 
     <!-- JAVASCRIPT TO CONNECT TO DJANGO -->
     <script>
+        const requestedNext = new URLSearchParams(window.location.search).get('next');
+        const nextPage = ['cakes.html', 'shopping.html'].includes(requestedNext) ? requestedNext : '';
+        const nextQuery = nextPage ? '?next=' + encodeURIComponent(nextPage) : '';
+        document.querySelector('a[href="login.html"]').href = 'login.html' + nextQuery;
         const form = document.getElementById('registerForm');
         const messageBox = document.getElementById('messageBox');
         const submitBtn = document.getElementById('submitBtn');
@@ -106,7 +110,7 @@
 
                 if (response.ok) {
                     showMessage('Account created successfully! Redirecting to login...', 'success');
-                    setTimeout(() => window.location.href = 'login.html', 2000);
+                    setTimeout(() => window.location.href = 'login.html' + nextQuery, 2000);
                 } else {
                     // Handle specific Django errors
                     const errorMsg = result.detail || result.phone_number?.[0] || result.email?.[0] || 'Registration failed.';
