@@ -56,6 +56,10 @@
 
     <!-- JAVASCRIPT TO CONNECT TO DJANGO -->
    <script>
+    const requestedNext = new URLSearchParams(window.location.search).get('next');
+    const nextPage = ['cakes.html', 'shopping.html'].includes(requestedNext) ? requestedNext : '';
+    const nextQuery = nextPage ? '?next=' + encodeURIComponent(nextPage) : '';
+    document.querySelector('a[href="register.html"]').href = 'register.html' + nextQuery;
     const form = document.getElementById('loginForm');
     const messageBox = document.getElementById('messageBox');
     const submitBtn = document.getElementById('submitBtn');
@@ -92,7 +96,7 @@
                     if (result.user.role === 'admin' || result.user.role === 'agent') {
                         window.location.href = 'owner-dashboard.html';
                     } else {
-                        window.location.href = 'index.html';
+                        window.location.href = nextPage || 'index.html';
                     }
                 }, 1500);
             } else {
